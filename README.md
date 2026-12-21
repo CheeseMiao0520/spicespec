@@ -4,9 +4,11 @@
 
 A quality reviewer needs to know whether a formula change can go live across manufacturing sites. SpiceSpec compares each proposed revision with its source, blocks mismatches and preserves the released version until approval succeeds.
 
-![GB-001 comparison showing undeclared soy, label review, sodium and site changes](docs/gb001.png)
+## Two-minute demo
 
-[Watch the two-minute English walkthrough](docs/SpiceSpec_Demo.mp4) · [Dashboard](docs/dashboard.png) · [History](docs/history.png) · [Documents](docs/documents.png) · [Audit](docs/audit.png)
+https://github.com/user-attachments/assets/1323a122-4bbd-4ada-8aad-5cbae1194bd9
+
+[Download MP4](docs/SpiceSpec_Demo.mp4) · [GB-001 comparison](docs/gb001.png) · [Dashboard](docs/dashboard.png) · [History](docs/history.png) · [Documents](docs/documents.png) · [Audit](docs/audit.png)
 
 All data, companies, operators and operational records are **synthetic**. These checks implement an illustrative internal control policy. They do not determine legal compliance. Use this work sample locally with demo data only.
 
