@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: spicespec
+      POSTGRES_USER: spice
+      POSTGRES_PASSWORD: demo_local_only
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U spice -d spicespec"]
+      interval: 2s
+      timeout: 4s
+      retries: 30
+    volumes:
+      - spicespec_pg:/var/lib/postgresql/data
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://spice:demo_local_only@db:5432/spicespec
+    ports:
+      - "127.0.0.1:${SPICE_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/api/dashboard/summary')"]
+      start_period: 15s
+      interval: 10s
+      retries: 5
+volumes:
+  spicespec_pg:

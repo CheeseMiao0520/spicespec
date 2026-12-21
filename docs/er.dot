@@ -1,0 +1,22 @@
+digraph G {
+graph [rankdir=LR, nodesep=.32, ranksep=.65, bgcolor="#fffcf6", pad=.28,dpi=142]
+node [shape=box,style="rounded,filled",fontname="DejaVu Sans",fontsize=11, color="#d3b693", fillcolor="#fff1dc",margin=".16,.10"]
+edge [color="#b89975", arrowsize=.66, arrowhead=crow]
+products [label="products\nsku · category · packaging"]
+specifications [label="specifications\nproduct_id · version · status\neffective_date · superseded_by_id",fillcolor="#ffd891"]
+spec_values [label="spec_values\nspec_id · field · value · unit"]
+sites [label="sites\ncode · region"]
+specification_sites [label="specification_sites\nspec_id · site_id · parameters"]
+suppliers [label="suppliers\nname · type"]
+supplier_documents [label="supplier_documents\ntype · dates · missing fields"]
+product_suppliers [label="product_suppliers\nmaterial · required types"]
+change_requests [label="change_requests\nfrom_spec_id · to_spec_id"]
+approvals [label="approvals\ndecision · comment"]
+validation_findings [label="validation_findings\nrule · severity · status"]
+audit_log [label="audit_log\nactor · action · entity · time\nbefore_json · after_json",fillcolor="#ddefdc"]
+products -> specifications; products -> product_suppliers; suppliers -> product_suppliers; suppliers -> supplier_documents
+products -> change_requests; specifications -> change_requests; specifications -> specifications [arrowhead=normal]
+specifications -> spec_values; supplier_documents -> spec_values
+specifications -> specification_sites; sites -> specification_sites; specifications -> validation_findings
+change_requests -> approvals; {approvals specifications supplier_documents} -> audit_log [style=dashed]
+}

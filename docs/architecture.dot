@@ -1,0 +1,12 @@
+digraph A {
+graph [rankdir=LR,bgcolor="#fffdf7",nodesep=.28,pad=.28,dpi=140]
+node [shape=box,style="rounded,filled",fontname="DejaVu Sans",fontsize=11,color="#d1b99c",fillcolor="#fff0d8",margin=".18,.13"]
+edge [color="#a6714e",arrowsize=.65]
+web [label="Browser\nReact · TypeScript"]
+api [label="FastAPI\nPydantic request models"]
+logic [label="Revision service\nLocks · validation · field diff",fillcolor="#ffdf9e"]
+read [label="Queries\nDashboard · history · impact"]
+run [label="Startup + manual check\nRevalidate due approvals"]
+db [label="PostgreSQL 16\nVersion constraints\nAppend-only event log",fillcolor="#ddefdc"]
+web->api;api->logic;api->read;api->run;run->logic;logic->db;read->db
+}
