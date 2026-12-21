@@ -1,0 +1,61 @@
+name: Compose acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/compose.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and start from an empty volume
+        run: |
+          docker compose config --quiet
+          make up
+          docker compose ps
+      - name: Check the frontend, API and initial dataset
+        run: |
+          python3 - <<'PY'
+          import json, re, urllib.request as http
+          base = "http://127.0.0.1:8000"
+          html = http.urlopen(base).read().decode()
+          assert "SpiceSpec" in html
+          script = re.search(r'src="(/assets/[^"]+\.js)"', html)[1]
+          assert len(http.urlopen(base + script).read()) > 1000
+          stats = json.load(http.urlopen(base + "/api/dashboard/summary"))
+          assert [stats[k] for k in ("products", "pending", "blocking", "expired")] == [100, 12, 8, 15]
+          assert sum(stats["specs"].values()) == 320 and len(stats["sites"]) == 8
+          assert sum(stats["docs"].values()) == 160
+          print("Web bundle and fresh catalog verified")
+          PY
+      - name: Run the PostgreSQL test suite
+        run: make test
+      - name: Verify a new GB-001 revision survives container replacement
+        run: |
+          api=http://127.0.0.1:8000/api
+          product=$(curl -fsS "$api/products?search=GB-001")
+          id=$(jq -er '.[0].id' <<< "$product")
+          spec=$(jq -er '.[0].spec_id' <<< "$product")
+          body=$(jq -n --argjson source "$spec" --arg date "$(date -u +%F)" '{from_spec_id:$source, effective_date:$date, reason:"Container persistence check"}')
+          url="$api/products/$id/specifications"
+          revision=$(curl -fsS "$url" -H 'Content-Type: application/json' -d "$body" | jq -er '.id')
+          make down
+          docker compose up -d --wait
+          make seed
+          curl -fsS "$url" | jq -e --argjson rev "$revision" --argjson original "$spec" '
+            (map(select(.status=="ACTIVE") | .id) == [$original]) and
+            any(.[]; .id==$rev and .status=="DRAFT")'
+      - name: Show service diagnostics on failure
+        if: failure()
+        run: docker compose logs --tail 80
+      - name: Remove the disposable stack
+        if: always()
+        run: docker compose down
