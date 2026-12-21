@@ -9,8 +9,8 @@ FROM python:3.12-slim-bookworm
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 WORKDIR /work/backend
 COPY backend/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt && useradd -m operator
+RUN pip install --no-cache-dir -r requirements.txt && useradd -m spicespec
 COPY backend/ .
 COPY --from=web /work/dist /work/frontend/dist
-USER operator
+USER spicespec
 CMD ["sh","-c","alembic upgrade head && exec python -m uvicorn app.main:app --host 0.0.0.0 --port 8000"]
